@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import SwiftData
 import SwiftUI
 import AirDayCore
 
@@ -27,11 +28,23 @@ final class AppState: ObservableObject {
     let subscriptionStore = SubscriptionStore()
     let preferences = UserPreferencesStore.shared
 
-    init() {
+    private let placeRepository: PlaceRepository
+    private let historyRepository: VerdictHistoryRepository
+
+    init(modelContainer: ModelContainer) {
+        let context = modelContainer.mainContext
+        PersistenceBootstrap.migrateIfNeeded(context: context, preferences: UserPreferencesStore.shared)
+
+        let places = SwiftDataPlaceRepository(context: context)
+        let history = SwiftDataVerdictHistoryRepository(context: context)
+        placeRepository = places
+        historyRepository = history
+        VerdictHistoryStore.configure(history)
+
         onboardingComplete = preferences.onboardingComplete
         sensitivity = preferences.sensitivity
         notificationsEnabled = preferences.notificationsEnabled
-        savedLocations = preferences.savedLocations
+        savedLocations = (try? places.fetchAll()) ?? preferences.savedLocations
         alertRules = preferences.alertRules
         selectedLocationID = preferences.selectedLocationID ?? savedLocations.first?.id
         forecastCache = preferences.loadForecastCache()
@@ -58,10 +71,12 @@ final class AppState: ObservableObject {
     func resetOnboarding() {
         onboardingComplete = false
         preferences.onboardingComplete = false
-        savedLocations = []
-        preferences.savedLocations = []
+        try? placeRepository.deleteAll()
+        historyRepository.deleteAll()
+        reloadSavedLocations()
         selectedLocationID = nil
         preferences.selectedLocationID = nil
+        preferences.savedLocations = []
         forecastCache = nil
         preferences.clearForecastCache()
         lastRefreshError = nil
@@ -87,8 +102,8 @@ final class AppState: ObservableObject {
         guard savedLocations.count < locationLimit else {
             throw LocationError.limitReached
         }
-        savedLocations.append(location)
-        preferences.savedLocations = savedLocations
+        try placeRepository.insert(location)
+        reloadSavedLocations()
         if selectedLocationID == nil {
             selectedLocationID = location.id
             preferences.selectedLocationID = location.id
@@ -96,8 +111,8 @@ final class AppState: ObservableObject {
     }
 
     func removeLocation(_ location: SavedLocation) {
-        savedLocations.removeAll { $0.id == location.id }
-        preferences.savedLocations = savedLocations
+        try? placeRepository.remove(id: location.id)
+        reloadSavedLocations()
         if selectedLocationID == location.id {
             selectedLocationID = savedLocations.first?.id
             preferences.selectedLocationID = selectedLocationID
@@ -167,6 +182,10 @@ final class AppState: ObservableObject {
         } catch {
             lastRefreshError = "Couldn’t load weather data. Check your connection and pull to refresh."
         }
+    }
+
+    private func reloadSavedLocations() {
+        savedLocations = (try? placeRepository.fetchAll()) ?? []
     }
 }
 

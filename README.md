@@ -14,6 +14,7 @@ One glance at whether today is a good time to run, walk, or exercise outside—u
 | Logic | `AirDayCore` Swift package (unit tested) |
 | Monetization | StoreKit 2 — `airday.pro.monthly`, `airday.pro.yearly` |
 | Backend v1 | None (on-device + Open-Meteo). See [docs/CLOUD_SETUP.md](docs/CLOUD_SETUP.md) for future push. |
+| Persistence | **SwiftData** — saved places + verdict history; prefs/forecast cache in UserDefaults; widget via App Group `widgetSnapshot.v1` |
 
 **Bundle ID:** `com.airday.app`
 

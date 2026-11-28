@@ -1,13 +1,21 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct AirDayApp: App {
-    @StateObject private var appState = AppState()
+    @StateObject private var appState: AppState
+
+    init() {
+        _appState = StateObject(
+            wrappedValue: AppState(modelContainer: AirDayModelContainer.shared)
+        )
+    }
 
     var body: some Scene {
         WindowGroup {
             AppEnvironmentRoot(appState: appState)
         }
+        .modelContainer(AirDayModelContainer.shared)
     }
 }
 
