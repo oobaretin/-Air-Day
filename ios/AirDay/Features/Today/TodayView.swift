@@ -5,8 +5,10 @@ struct TodayView: View {
     @Environment(TodayViewModel.self) private var viewModel
     @EnvironmentObject private var appState: AppState
 
+    @Namespace private var verdictNamespace
+    @State private var verdictDetail: VerdictDetailPayload?
+
     @State private var showPlacePicker = false
-    @State private var showWhySheet = false
     @State private var showSensitivitySheet = false
 
     var body: some View {
@@ -29,17 +31,15 @@ struct TodayView: View {
             }
             .navigationTitle("Today")
             .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(item: $verdictDetail) { payload in
+                TodayVerdictDetailView(
+                    payload: payload,
+                    namespace: verdictNamespace,
+                    isMorphSource: true
+                )
+            }
             .sheet(isPresented: $showPlacePicker) {
                 TodayPlacePickerSheet()
-            }
-            .sheet(isPresented: $showWhySheet) {
-                if case .ready(let cache, _, _) = viewModel.loadState {
-                    TodayVerdictWhySheet(
-                        verdict: cache.verdict,
-                        reasons: cache.reasons,
-                        profile: viewModel.sensitivity
-                    )
-                }
             }
             .sheet(isPresented: $showSensitivitySheet) {
                 SensitivityPickerSheet {
@@ -64,12 +64,8 @@ struct TodayView: View {
         case .loading:
             loadingSkeleton
         case .ready(let cache, let location, let isRefreshing):
-            TodayVerdictHero(
-                cache: cache,
-                locationName: location.displayName,
-                showWhy: { showWhySheet = true }
-            )
-            .successPulse(trigger: viewModel.refreshSuccessTick)
+            verdictHeroLink(cache: cache, location: location)
+                .successPulse(trigger: viewModel.refreshSuccessTick)
             if let best = cache.bestTime {
                 bestTimeCard(best.summary, verdict: best.window.verdict)
             }
@@ -84,6 +80,31 @@ struct TodayView: View {
                 description: Text("Pull to refresh to load today’s verdict.")
             )
         }
+    }
+
+  private func verdictHeroLink(cache: ForecastCache, location: SavedLocation) -> some View {
+        let payload = VerdictDetailPayload(
+            cache: cache,
+            locationName: location.displayName,
+            profile: viewModel.sensitivity
+        )
+        let isListSource = verdictDetail == nil
+
+        return Button {
+            guard !cache.reasons.isEmpty else { return }
+            verdictDetail = payload
+            AirDayHaptics.light()
+        } label: {
+            TodayVerdictHero(
+                cache: cache,
+                locationName: location.displayName,
+                style: .compact,
+                namespace: verdictNamespace,
+                isMorphSource: isListSource
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(cache.reasons.isEmpty)
     }
 
     private var locationHeader: some View {
@@ -162,7 +183,6 @@ struct TodayView: View {
             TodayVerdictHero(
                 cache: placeholder,
                 locationName: viewModel.placeButtonTitle,
-                showWhy: {},
                 isPlaceholder: true
             )
             TodayMetricsGrid(snapshot: placeholder.snapshot, isPlaceholder: true)

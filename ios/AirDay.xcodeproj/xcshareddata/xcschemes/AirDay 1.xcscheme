@@ -15,7 +15,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B358B62F32BB4B4CA8626D84"
+               BlueprintIdentifier = "E808E50C1CD744BCAD01D5B4"
                BuildableName = "AirDay.app"
                BlueprintName = "AirDay"
                ReferencedContainer = "container:AirDay.xcodeproj">
@@ -44,7 +44,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B358B62F32BB4B4CA8626D84"
+            BlueprintIdentifier = "E808E50C1CD744BCAD01D5B4"
             BuildableName = "AirDay.app"
             BlueprintName = "AirDay"
             ReferencedContainer = "container:AirDay.xcodeproj">
@@ -61,7 +61,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B358B62F32BB4B4CA8626D84"
+            BlueprintIdentifier = "E808E50C1CD744BCAD01D5B4"
             BuildableName = "AirDay.app"
             BlueprintName = "AirDay"
             ReferencedContainer = "container:AirDay.xcodeproj">
