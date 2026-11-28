@@ -8,7 +8,7 @@ Product and v2 UX are in place. Use this as the **order of operations** before p
 
 - [ ] Run **Manual QA** — [README](../README.md#manual-qa-simulator)
 - [ ] `cd AirDayCore && swift test` and `./ios/scripts/pre-release.sh` (when on a Mac with Xcode)
-- [ ] Capture **6–8 screenshots** — [TESTFLIGHT_AND_APP_STORE.md § B](TESTFLIGHT_AND_APP_STORE.md#part-b--app-store-screenshots)
+- [ ] Capture **6–8 screenshots** — [SCREENSHOT_PLAYBOOK.md](SCREENSHOT_PLAYBOOK.md) (step-by-step); sizes in [TESTFLIGHT § B](TESTFLIGHT_AND_APP_STORE.md#part-b--app-store-screenshots)
 - [ ] Update **[PRIVACY_POLICY.md](PRIVACY_POLICY.md)** contact email/name
 - [ ] Draft Connect copy — [APP_STORE_LISTING.md](APP_STORE_LISTING.md)
 

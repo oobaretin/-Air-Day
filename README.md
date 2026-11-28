@@ -163,11 +163,11 @@ When your Developer account is active, follow **[docs/TESTFLIGHT_AND_APP_STORE.m
 - TestFlight internal/external QA checklist
 - **Screenshot sizes** (6.7″ Pro Max), recommended 6–8 frames, and capture commands
 
-Save simulator PNGs to `docs/screenshots/` via **⌘S** or:
+**Shot-by-shot:** [docs/SCREENSHOT_PLAYBOOK.md](docs/SCREENSHOT_PLAYBOOK.md).  
+Save PNGs to `docs/screenshots/` via **⌘S** or:
 
 ```bash
-chmod +x ios/scripts/capture-app-store-screenshot.sh
-./ios/scripts/capture-app-store-screenshot.sh 01-today.png
+./ios/scripts/capture-app-store-screenshot.sh 01-today-go.png
 ```
 
 ## Manual QA (simulator)
