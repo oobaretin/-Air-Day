@@ -25,6 +25,10 @@ Package.resolved
 .env
 *.pem
 
+# App Store capture drafts (keep docs/screenshots/.gitkeep)
+docs/screenshots/*.png
+docs/screenshots/*.jpg
+
 # Backend (future)
 backend/node_modules/
 backend/.wrangler/

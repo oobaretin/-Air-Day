@@ -148,6 +148,21 @@ Verdicts: **Go** · **Caution** · **Stay in**
 cd AirDayCore && swift test
 ```
 
+## TestFlight & App Store screenshots
+
+When your Developer account is active, follow **[docs/TESTFLIGHT_AND_APP_STORE.md](docs/TESTFLIGHT_AND_APP_STORE.md)** for:
+
+- Connect setup (App Group, subscriptions `airday.pro.monthly` / `airday.pro.yearly`)
+- TestFlight internal/external QA checklist
+- **Screenshot sizes** (6.7″ Pro Max), recommended 6–8 frames, and capture commands
+
+Save simulator PNGs to `docs/screenshots/` via **⌘S** or:
+
+```bash
+chmod +x ios/scripts/capture-app-store-screenshot.sh
+./ios/scripts/capture-app-store-screenshot.sh 01-today.png
+```
+
 ## Manual QA (simulator)
 
 1. **Onboarding** — profile → location → land on Today with forecast.
