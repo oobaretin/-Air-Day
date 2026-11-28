@@ -15,16 +15,19 @@ struct AirDayApp: App {
 private struct AppEnvironmentRoot: View {
     @ObservedObject var appState: AppState
     @State private var todayViewModel: TodayViewModel
+    @State private var placesViewModel: PlacesViewModel
 
     init(appState: AppState) {
         self.appState = appState
         _todayViewModel = State(initialValue: TodayViewModel(appState: appState))
+        _placesViewModel = State(initialValue: PlacesViewModel(appState: appState))
     }
 
     var body: some View {
         RootView()
             .environmentObject(appState)
             .environment(todayViewModel)
+            .environment(placesViewModel)
             .tint(AirDayTheme.accent)
             .task(priority: .utility) {
                 await appState.subscriptionStore.refreshEntitlements()
