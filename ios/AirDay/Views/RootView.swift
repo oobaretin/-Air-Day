@@ -11,7 +11,6 @@ struct RootView: View {
                 OnboardingView()
             }
         }
-        .tint(AirDayTheme.accent)
         .onAppear {
             if appState.onboardingComplete && appState.savedLocations.isEmpty {
                 appState.resetOnboarding()

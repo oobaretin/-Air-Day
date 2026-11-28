@@ -1,21 +1,22 @@
 import SwiftUI
 import AirDayCore
 
+/// Backward-compatible theme aliases → `AirDayDesign` tokens.
 enum AirDayTheme {
-    static let accent = Color(red: 0.12, green: 0.55, blue: 0.48)
-    static let caution = Color.orange
-    static let stayIn = Color(red: 0.85, green: 0.25, blue: 0.28)
+    static let accent = AirDayDesign.Colors.accent
+    static let caution = AirDayDesign.Colors.caution
+    static let stayIn = AirDayDesign.Colors.stayIn
     static let go = accent
 
     enum Spacing {
-        static let xs: CGFloat = 8
-        static let sm: CGFloat = 12
-        static let md: CGFloat = 16
-        static let lg: CGFloat = 24
+        static let xs = AirDayDesign.Spacing.xs
+        static let sm = AirDayDesign.Spacing.sm
+        static let md = AirDayDesign.Spacing.md
+        static let lg = AirDayDesign.Spacing.lg
     }
 
-    static let cardRadius: CGFloat = 16
-    static let metricRadius: CGFloat = 12
+    static let cardRadius = AirDayDesign.Radius.card
+    static let metricRadius = AirDayDesign.Radius.metric
 
     static func color(for verdict: OutdoorVerdict) -> Color {
         switch verdict {
