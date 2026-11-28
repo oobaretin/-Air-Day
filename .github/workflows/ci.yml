@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  airdaycore-tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift Package tests
+        run: cd AirDayCore && swift test
+
+  ios-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build AirDay for iOS Simulator
+        run: |
+          cd ios
+          xcodebuild -scheme AirDay -destination 'generic/platform=iOS Simulator' build

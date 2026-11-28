@@ -149,6 +149,12 @@ Verdicts: **Go** · **Caution** · **Stay in**
 cd AirDayCore && swift test
 ```
 
+## What’s next (release path)
+
+Follow **[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)** — QA → screenshots → TestFlight → App Store.  
+Listing copy: **[docs/APP_STORE_LISTING.md](docs/APP_STORE_LISTING.md)**.  
+Before each upload: `chmod +x ios/scripts/pre-release.sh && ./ios/scripts/pre-release.sh`.
+
 ## TestFlight & App Store screenshots
 
 When your Developer account is active, follow **[docs/TESTFLIGHT_AND_APP_STORE.md](docs/TESTFLIGHT_AND_APP_STORE.md)** for:

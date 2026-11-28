@@ -307,12 +307,12 @@ def main():
 
     def patch_scheme_targets(text: str) -> str:
         text = re.sub(
-            r'(BlueprintIdentifier = )"[A-F0-9]+"(\s+BuildableName = AirDay\.app)',
+            r'(BlueprintIdentifier = )"[A-F0-9]+"(\s+BuildableName = "AirDay\.app")',
             rf'\1"{APP_TARGET}"\2',
             text,
         )
         text = re.sub(
-            r'(BlueprintIdentifier = )"[A-F0-9]+"(\s+BuildableName = AirDayWidget\.appex)',
+            r'(BlueprintIdentifier = )"[A-F0-9]+"(\s+BuildableName = "AirDayWidget\.appex")',
             rf'\1"{WIDGET_TARGET}"\2',
             text,
         )
