@@ -151,7 +151,12 @@ final class AppState: ObservableObject {
             lastRefreshError = nil
             preferences.saveForecastCache(entry)
             VerdictHistoryStore.record(verdict: evaluation.verdict, locationID: location.id)
-            WidgetDataWriter.update(from: entry, locationName: location.displayName, isPro: isPro)
+            WidgetDataWriter.update(
+                from: entry,
+                locationName: location.displayName,
+                isPro: isPro,
+                profile: sensitivity
+            )
 
             LocalAlertScheduler.evaluateAndNotify(
                 rules: alertRules,

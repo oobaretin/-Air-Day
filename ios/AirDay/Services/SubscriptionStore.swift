@@ -53,7 +53,11 @@ final class SubscriptionStore: ObservableObject {
                 unlocked = true
             }
         }
+        let changed = isProUnlocked != unlocked
         isProUnlocked = unlocked
+        if changed {
+            WidgetDataWriter.applyProStatusOnly(isPro: unlocked)
+        }
     }
 
     func purchase(_ product: Product) async {

@@ -155,7 +155,7 @@ cd AirDayCore && swift test
 3. **Places** — add/select place (free: 1 place); jumps to Today.
 4. **Settings** — sensitivity; Pro: alert rules + weekly summary; legal text.
 5. **Paywall** — purchase/restore with StoreKit config; 5 places + Pro widget details.
-6. **Widget** — run app once, add **Air Day** widget; free shows verdict only, Pro shows AQI/temp/best time.
+6. **Widget** — run app once, add **Air Day** widget; free shows verdict only, Pro shows AQI/temp/best time. After pull-to-refresh on Today, the widget reloads from App Group payload `widgetSnapshot.v1` (see `AirDayCore/WidgetSnapshot.swift`).
 
 ## Free vs Pro
 

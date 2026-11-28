@@ -4,26 +4,23 @@ import AirDayCore
 
 struct AirDayEntry: TimelineEntry {
     let date: Date
-    let locationName: String
-    let verdict: OutdoorVerdict
-    let aqi: Int?
-    let tempF: Double?
-    let precip3h: Double
-    let isPro: Bool
-    let bestTimeSummary: String?
+    let snapshot: WidgetSnapshot
 }
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> AirDayEntry {
         AirDayEntry(
             date: .now,
-            locationName: "Home",
-            verdict: .go,
-            aqi: 42,
-            tempF: 72,
-            precip3h: 0,
-            isPro: true,
-            bestTimeSummary: "Best 7–10 AM"
+            snapshot: WidgetSnapshot(
+                fetchedAt: .now,
+                locationName: "Home",
+                verdict: .go,
+                isPro: true,
+                usAQI: 42,
+                temperatureFahrenheit: 72,
+                precipMmNext3h: 0,
+                bestTimeSummary: "Best 7–10 AM"
+            )
         )
     }
 
@@ -33,81 +30,118 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<AirDayEntry>) -> Void) {
         let entry = loadEntry() ?? placeholder(in: context)
-        let next = Calendar.current.date(byAdding: .minute, value: 45, to: .now) ?? .now.addingTimeInterval(2700)
+        let next = Calendar.current.date(byAdding: .minute, value: 45, to: .now)
+            ?? .now.addingTimeInterval(WidgetSnapshot.staleInterval)
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 
     private func loadEntry() -> AirDayEntry? {
-        guard let defaults = UserDefaults(suiteName: AirDayAppGroup.identifier) else { return nil }
-        let verdictRaw = defaults.string(forKey: "widgetVerdict") ?? OutdoorVerdict.caution.rawValue
-        let verdict = OutdoorVerdict(rawValue: verdictRaw) ?? .caution
-        let name = defaults.string(forKey: "widgetLocationName") ?? "Air Day"
-        let isPro = defaults.bool(forKey: "widgetIsPro")
-        let aqiStored = defaults.integer(forKey: "widgetAQI")
-        let aqi = isPro && aqiStored >= 0 ? aqiStored : nil
-        let temp = isPro ? defaults.object(forKey: "widgetTempF") as? Double : nil
-        let precip = isPro ? defaults.double(forKey: "widgetPrecip3h") : 0
-        let bestTime = isPro ? defaults.string(forKey: "widgetBestTime") : nil
-        let updated = defaults.double(forKey: "widgetUpdatedAt")
-        let date = updated > 0 ? Date(timeIntervalSince1970: updated) : .now
-        return AirDayEntry(
-            date: date,
-            locationName: name,
-            verdict: verdict,
-            aqi: aqi,
-            tempF: temp,
-            precip3h: precip,
-            isPro: isPro,
-            bestTimeSummary: bestTime
-        )
+        guard let snapshot = WidgetSnapshotStore.loadBestEffort() else { return nil }
+        return AirDayEntry(date: snapshot.fetchedAt, snapshot: snapshot)
     }
 }
 
 struct AirDayWidgetView: View {
     var entry: AirDayEntry
 
+    private var snap: WidgetSnapshot { entry.snapshot }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(entry.locationName)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text(entry.verdict.displayTitle)
-                .font(.title.bold())
-                .foregroundStyle(widgetColor(entry.verdict))
-                .accessibilityLabel("Today, \(entry.verdict.displayTitle)")
-            if entry.isPro {
-                HStack {
-                    if let aqi = entry.aqi {
-                        Text("AQI \(aqi)")
-                    }
-                    if let temp = entry.tempF {
-                        Text(String(format: "%.0f°F", temp))
-                    }
-                }
-                .font(.caption2)
-                if let best = entry.bestTimeSummary {
-                    Text(best)
+            HStack {
+                Text(snap.locationName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if !snap.isFresh {
+                    Image(systemName: "clock.badge.exclamationmark")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel("Data may be stale")
                 }
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: verdictSymbol(snap.verdict))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(verdictColor(snap.verdict))
+                Text(snap.verdict.displayTitle)
+                    .font(.title.bold())
+                    .foregroundStyle(verdictColor(snap.verdict))
+                    .minimumScaleFactor(0.8)
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(snap.locationName), \(snap.verdict.displayTitle)")
+
+            if snap.isPro {
+                proMetrics
             } else {
                 Text("Open Air Day for full details")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(.fill.tertiary, for: .widget)
     }
 
-    private func widgetColor(_ verdict: OutdoorVerdict) -> Color {
-        switch verdict {
-        case .go: return Color(red: 0.12, green: 0.55, blue: 0.48)
-        case .caution: return .orange
-        case .stayIn: return Color(red: 0.85, green: 0.25, blue: 0.28)
+    @ViewBuilder
+    private var proMetrics: some View {
+        HStack(spacing: 8) {
+            if let aqi = snap.displayAQI {
+                Text("AQI \(aqi)")
+            }
+            if let temp = snap.displayTempF {
+                Text(String(format: "%.0f°F", temp))
+            }
         }
+        .font(.caption2)
+
+        if let precip = snap.displayPrecipMm3h, precip >= 0.5 {
+            Text(precipLine(mm: precip))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+
+        if let best = snap.displayBestTime {
+            Text(best)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+    }
+
+    private func verdictColor(_ verdict: OutdoorVerdict) -> Color {
+        switch verdict {
+        case .go:
+            return Color(red: AirDayWidgetPalette.goRed, green: AirDayWidgetPalette.goGreen, blue: AirDayWidgetPalette.goBlue)
+        case .caution:
+            return .orange
+        case .stayIn:
+            return Color(
+                red: AirDayWidgetPalette.stayInRed,
+                green: AirDayWidgetPalette.stayInGreen,
+                blue: AirDayWidgetPalette.stayInBlue
+            )
+        }
+    }
+
+    private func verdictSymbol(_ verdict: OutdoorVerdict) -> String {
+        switch verdict {
+        case .go: return "figure.run"
+        case .caution: return "exclamationmark.triangle.fill"
+        case .stayIn: return "house.fill"
+        }
+    }
+
+    private func precipLine(mm: Double) -> String {
+        let inches = mm / 25.4
+        if inches < 0.1 { return "Drizzle possible" }
+        return String(format: "~%.2f in rain (3h)", inches)
     }
 }
 
@@ -119,14 +153,14 @@ struct AirDayWidgetBundle: WidgetBundle {
 }
 
 struct AirDayWidget: Widget {
-    let kind = "AirDayWidget"
+    let kind = WidgetSnapshot.widgetKind
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             AirDayWidgetView(entry: entry)
         }
         .configurationDisplayName("Air Day")
-        .description("Today’s outdoor verdict. Pro shows AQI, temperature, and best window.")
+        .description("Today’s outdoor verdict. Pro shows AQI, temperature, precip, and best window.")
         .supportedFamilies([.accessoryRectangular, .systemSmall])
     }
 }
