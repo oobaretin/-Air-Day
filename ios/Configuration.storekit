@@ -1,0 +1,83 @@
+{
+  "identifier" : "F4A1B2C3-D4E5-6789-ABCD-EF0123456789",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "CUQHSM7ZW4",
+    "_lastSynchronizedDate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "AIRDAY_PRO",
+      "localizations" : [
+        {
+          "description" : "Pro features for Air Day",
+          "displayName" : "Air Day Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Air Day Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "2.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "667001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited locations, widgets, and alert rules",
+              "displayName" : "Air Day Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "airday.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Monthly",
+          "subscriptionGroupID" : "AIRDAY_PRO",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "24.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "667002",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited locations, widgets, and alert rules",
+              "displayName" : "Air Day Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "airday.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Yearly",
+          "subscriptionGroupID" : "AIRDAY_PRO",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
