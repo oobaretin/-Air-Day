@@ -25,6 +25,7 @@ final class SubscriptionStore: ObservableObject {
 
     func loadProducts() async {
         isLoadingProducts = true
+        productsLoadFinished = false
         defer {
             isLoadingProducts = false
             productsLoadFinished = true

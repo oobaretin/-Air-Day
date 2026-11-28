@@ -18,6 +18,7 @@ private struct AppEnvironmentRoot: View {
     @State private var placesViewModel: PlacesViewModel
     @State private var onboardingViewModel: OnboardingViewModel
     @State private var settingsViewModel: SettingsViewModel
+    @State private var paywallViewModel: PaywallViewModel
 
     init(appState: AppState) {
         self.appState = appState
@@ -25,6 +26,7 @@ private struct AppEnvironmentRoot: View {
         _placesViewModel = State(initialValue: PlacesViewModel(appState: appState))
         _onboardingViewModel = State(initialValue: OnboardingViewModel(appState: appState))
         _settingsViewModel = State(initialValue: SettingsViewModel(appState: appState))
+        _paywallViewModel = State(initialValue: PaywallViewModel(appState: appState))
     }
 
     var body: some View {
@@ -34,6 +36,7 @@ private struct AppEnvironmentRoot: View {
             .environment(placesViewModel)
             .environment(onboardingViewModel)
             .environment(settingsViewModel)
+            .environment(paywallViewModel)
             .tint(AirDayTheme.accent)
             .task(priority: .utility) {
                 await appState.subscriptionStore.refreshEntitlements()
