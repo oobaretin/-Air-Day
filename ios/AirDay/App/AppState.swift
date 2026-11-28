@@ -30,6 +30,7 @@ final class AppState: ObservableObject {
 
     private let placeRepository: PlaceRepository
     private let historyRepository: VerdictHistoryRepository
+    private let alertRuleRepository: AlertRuleRepository
 
     init(modelContainer: ModelContainer) {
         let context = modelContainer.mainContext
@@ -37,15 +38,17 @@ final class AppState: ObservableObject {
 
         let places = SwiftDataPlaceRepository(context: context)
         let history = SwiftDataVerdictHistoryRepository(context: context)
+        let rules = SwiftDataAlertRuleRepository(context: context)
         placeRepository = places
         historyRepository = history
+        alertRuleRepository = rules
         VerdictHistoryStore.configure(history)
 
         onboardingComplete = preferences.onboardingComplete
         sensitivity = preferences.sensitivity
         notificationsEnabled = preferences.notificationsEnabled
-        savedLocations = (try? places.fetchAll()) ?? preferences.savedLocations
-        alertRules = preferences.alertRules
+        savedLocations = (try? places.fetchAll()) ?? []
+        alertRules = Self.loadOrSeedAlertRules(repository: rules)
         selectedLocationID = preferences.selectedLocationID ?? savedLocations.first?.id
         forecastCache = preferences.loadForecastCache()
     }
@@ -76,7 +79,7 @@ final class AppState: ObservableObject {
         reloadSavedLocations()
         selectedLocationID = nil
         preferences.selectedLocationID = nil
-        preferences.savedLocations = []
+        preferences.clearLegacyPlaceAndAlertKeys()
         forecastCache = nil
         preferences.clearForecastCache()
         lastRefreshError = nil
@@ -125,8 +128,8 @@ final class AppState: ObservableObject {
     }
 
     func updateAlertRules(_ rules: [AlertRule]) {
+        try? alertRuleRepository.replaceAll(rules)
         alertRules = rules
-        preferences.alertRules = rules
     }
 
     func refreshForecast(force: Bool = false) async {
@@ -186,6 +189,15 @@ final class AppState: ObservableObject {
 
     private func reloadSavedLocations() {
         savedLocations = (try? placeRepository.fetchAll()) ?? []
+    }
+
+    private static func loadOrSeedAlertRules(repository: AlertRuleRepository) -> [AlertRule] {
+        if let rules = try? repository.fetchAll(), !rules.isEmpty {
+            return rules
+        }
+        let defaults = UserPreferencesStore.defaultAlertRules()
+        try? repository.replaceAll(defaults)
+        return defaults
     }
 }
 

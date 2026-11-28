@@ -1,15 +1,22 @@
 import Foundation
 import SwiftData
+import AirDayCore
 
 enum PersistenceBootstrap {
     private static let migrationFlagKey = "persistence.swiftDataV1"
+    private static let alertRulesMigrationKey = "persistence.swiftData.alertRules"
 
     @MainActor
     static func migrateIfNeeded(context: ModelContext, preferences: UserPreferencesStore) {
+        migratePlacesAndHistoryIfNeeded(context: context, preferences: preferences)
+        migrateAlertRulesIfNeeded(context: context, preferences: preferences)
+    }
+
+    private static func migratePlacesAndHistoryIfNeeded(context: ModelContext, preferences: UserPreferencesStore) {
         guard !UserDefaults.standard.bool(forKey: migrationFlagKey) else { return }
 
-        let legacyPlaces = preferences.savedLocations
-        if legacyPlaces.isEmpty == false {
+        let legacyPlaces = preferences.legacySavedLocations
+        if !legacyPlaces.isEmpty {
             let existingCount = (try? context.fetchCount(FetchDescriptor<PlaceRecord>())) ?? 0
             if existingCount == 0 {
                 for (index, place) in legacyPlaces.enumerated() {
@@ -37,5 +44,22 @@ enum PersistenceBootstrap {
 
         try? context.save()
         UserDefaults.standard.set(true, forKey: migrationFlagKey)
+        preferences.clearLegacySavedLocations()
+    }
+
+    private static func migrateAlertRulesIfNeeded(context: ModelContext, preferences: UserPreferencesStore) {
+        guard !UserDefaults.standard.bool(forKey: alertRulesMigrationKey) else { return }
+
+        let existing = (try? context.fetchCount(FetchDescriptor<AlertRuleRecord>())) ?? 0
+        if existing == 0 {
+            let legacy = preferences.legacyAlertRules
+            for (index, rule) in legacy.enumerated() {
+                context.insert(AlertRuleRecord.from(rule, sortOrder: index))
+            }
+            try? context.save()
+        }
+
+        UserDefaults.standard.set(true, forKey: alertRulesMigrationKey)
+        preferences.clearLegacyAlertRules()
     }
 }

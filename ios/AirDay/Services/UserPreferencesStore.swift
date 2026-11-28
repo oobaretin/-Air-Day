@@ -1,6 +1,7 @@
 import Foundation
 import AirDayCore
 
+/// Lightweight UserDefaults for prefs + forecast cache. Places, history, and alert rules live in SwiftData.
 final class UserPreferencesStore {
     static let shared = UserPreferencesStore()
     private let defaults: UserDefaults
@@ -40,9 +41,14 @@ final class UserPreferencesStore {
         set { defaults.set(newValue, forKey: Keys.notifications) }
     }
 
-    var savedLocations: [SavedLocation] {
-        get { decode([SavedLocation].self, forKey: Keys.locations) ?? [] }
-        set { encode(newValue, forKey: Keys.locations) }
+    /// Migration-only read for `PersistenceBootstrap`.
+    var legacySavedLocations: [SavedLocation] {
+        decode([SavedLocation].self, forKey: Keys.locations) ?? []
+    }
+
+    /// Migration-only read for `PersistenceBootstrap`.
+    var legacyAlertRules: [AlertRule] {
+        decode([AlertRule].self, forKey: Keys.alertRules) ?? defaultAlertRules()
     }
 
     var selectedLocationID: UUID? {
@@ -59,11 +65,6 @@ final class UserPreferencesStore {
         }
     }
 
-    var alertRules: [AlertRule] {
-        get { decode([AlertRule].self, forKey: Keys.alertRules) ?? defaultAlertRules() }
-        set { encode(newValue, forKey: Keys.alertRules) }
-    }
-
     func loadForecastCache() -> ForecastCache? {
         decode(ForecastCache.self, forKey: Keys.forecastCache)
     }
@@ -76,8 +77,26 @@ final class UserPreferencesStore {
         defaults.removeObject(forKey: Keys.forecastCache)
     }
 
-    private func defaultAlertRules() -> [AlertRule] {
+    func clearLegacySavedLocations() {
+        defaults.removeObject(forKey: Keys.locations)
+    }
+
+    func clearLegacyAlertRules() {
+        defaults.removeObject(forKey: Keys.alertRules)
+    }
+
+    /// Removes leftover JSON blobs (e.g. after reset).
+    func clearLegacyPlaceAndAlertKeys() {
+        clearLegacySavedLocations()
+        clearLegacyAlertRules()
+    }
+
+    static func defaultAlertRules() -> [AlertRule] {
         [AlertRule(name: "AQI above 100", aqiThreshold: 100)]
+    }
+
+    private func defaultAlertRules() -> [AlertRule] {
+        Self.defaultAlertRules()
     }
 
     private func encode<T: Encodable>(_ value: T, forKey key: String) {
