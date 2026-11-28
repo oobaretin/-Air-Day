@@ -78,9 +78,9 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1FB78BA5C01247BBAA284F9C"
-            BuildableName = "AirDayWidget.appex"
-            BlueprintName = "AirDayWidget"
+            BlueprintIdentifier = "159459722FEB425A9079776F"
+            BuildableName = "AirDay.app"
+            BlueprintName = "AirDay"
             ReferencedContainer = "container:AirDay.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

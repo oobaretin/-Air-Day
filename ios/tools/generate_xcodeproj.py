@@ -318,9 +318,9 @@ def main():
         )
         return text
 
-    for scheme_name in ("AirDay.xcscheme", "AirDayWidget.xcscheme"):
-        scheme_path = root / "AirDay.xcodeproj" / "xcshareddata" / "xcschemes" / scheme_name
-        if scheme_path.exists():
+    schemes_dir = root / "AirDay.xcodeproj" / "xcshareddata" / "xcschemes"
+    if schemes_dir.is_dir():
+        for scheme_path in sorted(schemes_dir.glob("*.xcscheme")):
             scheme_path.write_text(patch_scheme_targets(scheme_path.read_text()))
     print("Updated scheme targets", APP_TARGET, WIDGET_TARGET)
 
